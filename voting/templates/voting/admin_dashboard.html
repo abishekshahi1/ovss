@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Admin Panel — OVS{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:2rem;padding-bottom:3rem;">
+
+  <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <h1 class="page-title">⚙ Admin Panel</h1>
+      <p class="page-sub">Manage elections, candidates, and system settings</p>
+    </div>
+    <a href="{% url 'create_election' %}" class="btn btn-primary">+ New Election</a>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid mb-4">
+    <div class="stat-card">
+      <div class="stat-value" data-count="{{ stats.total_elections }}">{{ stats.total_elections }}</div>
+      <div class="stat-label">Total Elections</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" data-count="{{ stats.active_elections }}">{{ stats.active_elections }}</div>
+      <div class="stat-label">Active</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" data-count="{{ stats.closed_elections }}">{{ stats.closed_elections }}</div>
+      <div class="stat-label">Closed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" data-count="{{ stats.total_votes }}">{{ stats.total_votes }}</div>
+      <div class="stat-label">Total Votes</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" data-count="{{ stats.total_voters }}">{{ stats.total_voters }}</div>
+      <div class="stat-label">Registered Voters</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 360px;gap:2rem;align-items:start;">
+
+    <!-- Elections Table -->
+    <div>
+      <div class="flex-between mb-2">
+        <h3>All Elections</h3>
+        <a href="{% url 'create_election' %}" class="btn btn-primary btn-sm">+ Create</a>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Status</th>
+                <th>Candidates</th>
+                <th>Votes</th>
+                <th>Ends</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for election in elections %}
+              <tr>
+                <td><strong>{{ election.title }}</strong></td>
+                <td>
+                  {% if election.status == 'active' %}
+                  <span class="badge badge-active" style="font-size:.7rem;"><span class="badge-live"></span> Active</span>
+                  {% elif election.status == 'closed' %}
+                  <span class="badge badge-closed" style="font-size:.7rem;">Closed</span>
+                  {% else %}
+                  <span class="badge badge-draft" style="font-size:.7rem;">Draft</span>
+                  {% endif %}
+                </td>
+                <td>{{ election.candidates.count }}</td>
+                <td>{{ election.total_votes }}</td>
+                <td style="font-size:.82rem;color:var(--text-muted);">{{ election.end_date|date:"M d, Y" }}</td>
+                <td>
+                  <div style="display:flex;gap:.4rem;">
+                    <a href="{% url 'manage_election' election.pk %}" class="btn btn-ghost btn-sm">Manage</a>
+                    <a href="{% url 'edit_election' election.pk %}" class="btn btn-outline btn-sm">Edit</a>
+                    {% if election.is_public_results %}
+                    <a href="{% url 'results' election.pk %}" class="btn btn-outline btn-sm">Results</a>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6" style="text-align:center;color:var(--text-dim);padding:2rem;">No elections yet. <a href="{% url 'create_election' %}">Create one →</a></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Audit Logs -->
+    <div style="position:sticky;top:90px;">
+      <div class="flex-between mb-2">
+        <h3>Audit Log</h3>
+        <a href="{% url 'audit_logs' %}" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <div class="card">
+        <div style="max-height:450px;overflow-y:auto;">
+          {% for log in recent_logs %}
+          <div style="padding:.75rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.04);font-size:.82rem;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem;">
+              <span style="
+                background:{% if log.action == 'VOTE_CAST' %}rgba(0,229,160,.12){% elif 'CREATED' in log.action %}rgba(99,115,255,.12){% elif 'CLOSED' in log.action %}rgba(255,91,107,.1){% else %}rgba(255,255,255,.05){% endif %};
+                color:{% if log.action == 'VOTE_CAST' %}var(--success){% elif 'CREATED' in log.action %}var(--accent){% elif 'CLOSED' in log.action %}var(--danger){% else %}var(--text-muted){% endif %};
+                padding:.15rem .5rem;border-radius:4px;font-size:.7rem;font-weight:600;white-space:nowrap;
+              ">{{ log.get_action_display }}</span>
+              <span style="color:var(--text-dim);font-size:.72rem;white-space:nowrap;">{{ log.timestamp|date:"M d H:i" }}</span>
+            </div>
+            <div style="color:var(--text-muted);margin-top:.3rem;">{{ log.description|truncatechars:60 }}</div>
+          </div>
+          {% empty %}
+          <div class="empty-state" style="padding:2rem;"><p>No logs yet.</p></div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

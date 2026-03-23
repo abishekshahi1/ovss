@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — OVS{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <h1 class="page-title">👋 Hello, {{ user.first_name|default:user.username }}</h1>
+    <p class="page-sub">Manage your votes and track elections</p>
+  </div>
+
+  <!-- Available Elections -->
+  <div class="mb-3">
+    <div class="flex-between mb-2">
+      <h3>🗳 Elections Ready to Vote</h3>
+      <span class="tag">{{ available_elections|length }} available</span>
+    </div>
+    {% if available_elections %}
+    <div class="elections-grid">
+      {% for election in available_elections %}
+      <div class="election-card fade-up">
+        <div class="card-meta">
+          <span class="badge badge-active"><span class="badge-live"></span> Active</span>
+          <span class="tag">{{ election.candidates.count }} candidates</span>
+        </div>
+        <div class="card-title">{{ election.title }}</div>
+        {% if election.description %}
+        <p style="color:var(--text-muted);font-size:.88rem;">{{ election.description|truncatechars:90 }}</p>
+        {% endif %}
+        <div style="font-size:.8rem;color:var(--text-dim);">
+          Closes: {{ election.end_date|date:"M d, Y H:i" }}
+        </div>
+        <a href="{% url 'cast_vote' election.pk %}" class="btn btn-primary">Cast Your Vote →</a>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card">
+      <div class="empty-state">
+        <div class="icon">📭</div>
+        <p>No elections available to vote in right now.</p>
+        <a href="{% url 'election_list' %}" class="btn btn-outline mt-2">Browse All Elections</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Voted Elections -->
+  {% if voted_elections %}
+  <div class="mb-3">
+    <div class="flex-between mb-2">
+      <h3>✅ Already Voted</h3>
+    </div>
+    <div class="elections-grid">
+      {% for election in voted_elections %}
+      <div class="election-card" style="opacity:.75;">
+        <div class="card-meta">
+          <span class="badge badge-active" style="background:rgba(0,229,160,.08);color:var(--success);">✓ Voted</span>
+        </div>
+        <div class="card-title">{{ election.title }}</div>
+        <div style="font-size:.8rem;color:var(--text-dim);">Closes: {{ election.end_date|date:"M d, Y H:i" }}</div>
+        {% if election.is_public_results %}
+        <a href="{% url 'results' election.pk %}" class="btn btn-outline btn-sm">View Results</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Recent Closed -->
+  {% if recent_closed %}
+  <div class="mb-3">
+    <div class="flex-between mb-2">
+      <h3>📊 Recent Results</h3>
+      <a href="{% url 'election_list' %}?status=closed" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Election</th>
+              <th>Winner</th>
+              <th>Total Votes</th>
+              <th>Closed</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for election in recent_closed %}
+            {% with winner=election.get_winner %}
+            <tr>
+              <td><strong>{{ election.title }}</strong></td>
+              <td>
+                {% if winner %}<span class="winner-crown">👑</span> {{ winner.name }}{% else %}—{% endif %}
+              </td>
+              <td>{{ election.total_votes }}</td>
+              <td style="color:var(--text-muted);">{{ election.end_date|date:"M d, Y" }}</td>
+              <td><a href="{% url 'results' election.pk %}" class="btn btn-outline btn-sm">Results</a></td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

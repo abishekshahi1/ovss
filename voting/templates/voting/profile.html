@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}Profile — OVS{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:2rem;padding-bottom:3rem;">
+  <div class="page-header">
+    <h1 class="page-title">👤 My Profile</h1>
+    <p class="page-sub">Your voter information and history</p>
+  </div>
+
+  <div style="display:grid;grid-template-columns:300px 1fr;gap:2rem;align-items:start;">
+
+    <!-- Profile Card -->
+    <div>
+      <div class="card">
+        <div class="card-body" style="text-align:center;">
+          <div style="width:80px;height:80px;background:linear-gradient(135deg,var(--accent),var(--accent-2));border-radius:50%;display:grid;place-items:center;font-size:2rem;margin:0 auto 1rem;">
+            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+          </div>
+          <h3 style="color:#fff;">{{ user.get_full_name|default:user.username }}</h3>
+          <p style="color:var(--text-muted);font-size:.88rem;">@{{ user.username }}</p>
+          <p style="color:var(--text-dim);font-size:.82rem;margin-top:.3rem;">{{ user.email }}</p>
+          <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);">
+            <div style="font-size:.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.4rem;">Voter ID</div>
+            <div style="font-family:monospace;font-size:.9rem;color:var(--accent-2);background:var(--bg-3);padding:.4rem .75rem;border-radius:6px;border:1px solid var(--border);">
+              {{ voter_profile.voter_id }}
+            </div>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div style="display:flex;flex-direction:column;gap:.4rem;font-size:.85rem;color:var(--text-muted);">
+            {% if voter_profile.phone %}
+            <div>📞 {{ voter_profile.phone }}</div>
+            {% endif %}
+            {% if voter_profile.date_of_birth %}
+            <div>🎂 {{ voter_profile.date_of_birth|date:"M d, Y" }}</div>
+            {% endif %}
+            <div>📅 Member since {{ user.date_joined|date:"M Y" }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voting History -->
+    <div>
+      <h3 style="margin-bottom:1.25rem;">Voting History</h3>
+      {% if voted_elections %}
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Election</th>
+                <th>Status</th>
+                <th>Ended</th>
+                <th>Results</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for election in voted_elections %}
+              <tr>
+                <td>
+                  <a href="{% url 'election_detail' election.pk %}" style="color:#fff;font-weight:600;">{{ election.title }}</a>
+                </td>
+                <td>
+                  {% if election.status == 'active' %}
+                  <span class="badge badge-active" style="font-size:.72rem;"><span class="badge-live"></span> Active</span>
+                  {% else %}
+                  <span class="badge badge-closed" style="font-size:.72rem;">Closed</span>
+                  {% endif %}
+                </td>
+                <td style="color:var(--text-muted);font-size:.85rem;">{{ election.end_date|date:"M d, Y" }}</td>
+                <td>
+                  {% if election.is_public_results %}
+                  <a href="{% url 'results' election.pk %}" class="btn btn-outline btn-sm">📊 View</a>
+                  {% else %}
+                  <span style="color:var(--text-dim);font-size:.82rem;">Private</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% else %}
+      <div class="card">
+        <div class="empty-state">
+          <div class="icon">🗳</div>
+          <h4>No votes cast yet</h4>
+          <p class="text-muted mt-1">Participate in an active election to see your history here.</p>
+          <a href="{% url 'election_list' %}" class="btn btn-primary mt-2">Browse Elections</a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

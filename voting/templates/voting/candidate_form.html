@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Add Candidate — OVS{% endblock %}
+
+{% block content %}
+<div class="container-sm" style="padding-top:2.5rem;padding-bottom:3rem;">
+
+  <a href="{% url 'manage_election' election.pk %}" class="btn btn-ghost btn-sm mb-3">← Back to Election</a>
+
+  <div class="card fade-up">
+    <div class="card-header">
+      <h3>Add Candidate</h3>
+      <span class="tag">{{ election.title }}</span>
+    </div>
+    <div class="card-body">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="form-group">
+          <label class="form-label">Full Name *</label>
+          {{ form.name }}
+          {{ form.name.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Party / Affiliation</label>
+          {{ form.party }}
+          {{ form.party.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Biography</label>
+          {{ form.bio }}
+          {{ form.bio.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Photo (optional)</label>
+          {{ form.photo }}
+          {{ form.photo.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Display Order</label>
+          {{ form.position }}
+          {{ form.position.errors }}
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="alert alert-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <div style="display:flex;gap:.75rem;margin-top:1.5rem;">
+          <button type="submit" class="btn btn-primary btn-lg">Add Candidate →</button>
+          <a href="{% url 'manage_election' election.pk %}" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

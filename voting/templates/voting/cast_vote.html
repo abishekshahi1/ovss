@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Cast Vote — {{ election.title }}{% endblock %}
+
+{% block content %}
+<div class="container-sm" style="padding-top:2.5rem;padding-bottom:3rem;">
+
+  <a href="{% url 'election_detail' election.pk %}" class="btn btn-ghost btn-sm mb-3">← Back</a>
+
+  <div class="card fade-up">
+    <div class="card-header">
+      <div>
+        <div style="font-size:.78rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem;">Casting Vote For</div>
+        <h2 style="font-size:1.4rem;">{{ election.title }}</h2>
+      </div>
+      <span class="badge badge-active"><span class="badge-live"></span> Active</span>
+    </div>
+
+    <div class="card-body">
+      <div class="alert alert-info" style="margin-bottom:1.5rem;">
+        🔐 Your vote is encrypted and anonymous. You can only vote once in this election.
+      </div>
+
+      <form method="post" novalidate id="vote-form">
+        {% csrf_token %}
+        <h4 style="margin-bottom:1rem;">Select a Candidate</h4>
+
+        <div class="vote-options">
+          {% for candidate in election.candidates.all %}
+          <label class="vote-option" for="id_candidate_{{ forloop.counter0 }}">
+            <input type="radio" name="candidate" value="{{ candidate.pk }}" id="id_candidate_{{ forloop.counter0 }}" required/>
+            <div class="vote-radio"></div>
+            <div class="candidate-photo">
+              {% if candidate.photo %}
+                <img src="{{ candidate.photo.url }}" alt="{{ candidate.name }}"/>
+              {% else %}🧑{% endif %}
+            </div>
+            <div class="candidate-info">
+              <div class="candidate-name">{{ candidate.name }}</div>
+              {% if candidate.party %}<div class="candidate-party">{{ candidate.party }}</div>{% endif %}
+              {% if candidate.bio %}<div style="font-size:.82rem;color:var(--text-dim);margin-top:.25rem;">{{ candidate.bio|truncatechars:80 }}</div>{% endif %}
+            </div>
+          </label>
+          {% empty %}
+          <div class="empty-state"><p>No candidates registered.</p></div>
+          {% endfor %}
+        </div>
+
+        {% if form.errors %}
+        <div class="alert alert-error mt-2">Please select a candidate.</div>
+        {% endif %}
+
+        <div style="margin-top:2rem;display:flex;gap:.75rem;align-items:center;">
+          <button type="submit" class="btn btn-success btn-lg" id="submit-btn" style="opacity:0.5;cursor:not-allowed;pointer-events:none;">
+          🗳 Cast My Vote
+           </button>
+          <a href="{% url 'election_detail' election.pk %}" class="btn btn-outline">Cancel</a>
+        </div>
+        <p style="color:var(--text-dim);font-size:.8rem;margin-top:.75rem;">⚠ This action is irreversible. Please review your choice before submitting.</p>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const submitBtn = document.getElementById('submit-btn');
+
+document.querySelectorAll('.vote-option').forEach(function(option) {
+  option.addEventListener('click', function() {
+    document.querySelectorAll('.vote-option').forEach(function(o) {
+      o.classList.remove('selected');
+    });
+    this.classList.add('selected');
+    const radio = this.querySelector('input[type="radio"]');
+    if (radio) radio.checked = true;
+    submitBtn.style.opacity = '1';
+    submitBtn.style.cursor = 'pointer';
+    submitBtn.style.pointerEvents = 'auto';
+    submitBtn.removeAttribute('disabled');
+  });
+});
+
+document.getElementById('vote-form').addEventListener('submit', function(e) {
+  const selected = document.querySelector('input[name="candidate"]:checked');
+  if (!selected) {
+    e.preventDefault();
+    alert('Please select a candidate first.');
+    return;
+  }
+  const label = selected.closest('.vote-option').querySelector('.candidate-name').textContent.trim();
+  if (!confirm('Confirm your vote for "' + label + '"?\n\nThis cannot be undone.')) {
+    e.preventDefault();
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Audit Logs — OVS{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:2rem;padding-bottom:3rem;">
+
+  <a href="{% url 'admin_dashboard' %}" class="btn btn-ghost btn-sm mb-3">← Admin Panel</a>
+
+  <div class="page-header">
+    <h1 class="page-title">📋 Audit Logs</h1>
+    <p class="page-sub">Immutable record of all system actions. Each entry is SHA-256 checksummed.</p>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Action</th>
+            <th>User</th>
+            <th>Description</th>
+            <th>IP Address</th>
+            <th>Timestamp</th>
+            <th>Checksum</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td>
+              <span style="
+                background:{% if log.action == 'VOTE_CAST' %}rgba(0,229,160,.12){% elif 'CREATED' in log.action or 'ADDED' in log.action %}rgba(99,115,255,.12){% elif 'CLOSED' in log.action %}rgba(255,91,107,.1){% elif 'LOGIN' in log.action %}rgba(79,172,254,.1){% else %}rgba(255,255,255,.05){% endif %};
+                color:{% if log.action == 'VOTE_CAST' %}var(--success){% elif 'CREATED' in log.action or 'ADDED' in log.action %}var(--accent){% elif 'CLOSED' in log.action %}var(--danger){% elif 'LOGIN' in log.action %}var(--accent-2){% else %}var(--text-muted){% endif %};
+                padding:.2rem .6rem;border-radius:5px;font-size:.72rem;font-weight:600;white-space:nowrap;
+              ">{{ log.get_action_display }}</span>
+            </td>
+            <td style="font-size:.85rem;">
+              {% if log.user %}
+              <span style="font-weight:600;">{{ log.user.username }}</span>
+              {% else %}
+              <span style="color:var(--text-dim);">System</span>
+              {% endif %}
+            </td>
+            <td style="font-size:.85rem;color:var(--text-muted);max-width:260px;">{{ log.description|truncatechars:80 }}</td>
+            <td style="font-family:monospace;font-size:.78rem;color:var(--text-dim);">{{ log.ip_address|default:"—" }}</td>
+            <td style="font-size:.8rem;color:var(--text-muted);white-space:nowrap;">{{ log.timestamp|date:"M d, Y H:i:s" }}</td>
+            <td>
+              <span style="font-family:monospace;font-size:.7rem;color:var(--text-dim);" title="{{ log.checksum }}">
+                {{ log.checksum|slice:":10" }}…
+              </span>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" style="text-align:center;padding:3rem;color:var(--text-dim);">No audit logs yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

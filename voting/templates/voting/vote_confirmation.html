@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Vote Confirmed — OVS{% endblock %}
+
+{% block content %}
+<div class="confirm-wrap">
+  <div class="confirm-card fade-up">
+    <div class="confirm-icon">✅</div>
+    <h2 style="margin-bottom:.5rem;">Vote Cast Successfully!</h2>
+    <p style="color:var(--text-muted);font-size:.95rem;">Your ballot has been securely encrypted and recorded.</p>
+
+    <div class="receipt-box">
+      <div style="font-size:.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem;">🧾 Vote Receipt</div>
+      <div class="receipt-row">
+        <span class="receipt-key">Election</span>
+        <span class="receipt-val">{{ election.title }}</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-key">Candidate</span>
+        <span class="receipt-val">{{ vote.candidate.name }}</span>
+      </div>
+      {% if vote.candidate.party %}
+      <div class="receipt-row">
+        <span class="receipt-key">Party</span>
+        <span class="receipt-val">{{ vote.candidate.party }}</span>
+      </div>
+      {% endif %}
+      <div class="receipt-row">
+        <span class="receipt-key">Timestamp</span>
+        <span class="receipt-val">{{ vote.timestamp|date:"M d, Y H:i:s" }}</span>
+      </div>
+      <div class="receipt-row">
+        <span class="receipt-key">Status</span>
+        <span class="receipt-val text-success">✓ Recorded</span>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:.6rem;">
+      {% if election.is_public_results %}
+      <a href="{% url 'results' election.pk %}" class="btn btn-ghost">📊 Live Results</a>
+      {% endif %}
+      <a href="{% url 'dashboard' %}" class="btn btn-primary">Back to Dashboard →</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

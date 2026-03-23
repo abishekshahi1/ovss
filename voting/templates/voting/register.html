@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Register — OVS{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card fade-up">
+    <div class="auth-logo">
+      <div class="logo-mark">🗳</div>
+      <h2 class="auth-title">Create Account</h2>
+      <p class="auth-sub">Register to participate in elections</p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          {{ form.first_name }}
+          {{ form.first_name.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          {{ form.last_name }}
+          {{ form.last_name.errors }}
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        {{ form.email }}
+        {{ form.email.errors }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone (optional)</label>
+        {{ form.phone }}
+        {{ form.phone.errors }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date of Birth (optional)</label>
+        {{ form.date_of_birth }}
+        {{ form.date_of_birth.errors }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        {{ form.password1 }}
+        {{ form.password1.errors }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        {{ form.password2 }}
+        {{ form.password2.errors }}
+      </div>
+
+      {% if form.non_field_errors %}
+      <div class="alert alert-error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:.5rem;">
+        Create Account →
+      </button>
+    </form>
+
+    <div class="divider">already have an account?</div>
+    <a href="{% url 'login' %}" class="btn btn-outline btn-block">Sign In</a>
+  </div>
+</div>
+{% endblock %}

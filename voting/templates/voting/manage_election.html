@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Manage — {{ election.title }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:2rem;padding-bottom:3rem;">
+
+  <a href="{% url 'admin_dashboard' %}" class="btn btn-ghost btn-sm mb-3">← Admin Panel</a>
+
+  <div class="flex-between mb-3" style="flex-wrap:wrap;gap:1rem;">
+    <div>
+      <div style="font-size:.78rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem;">Managing Election</div>
+      <h2 style="font-size:1.6rem;">{{ election.title }}</h2>
+    </div>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;">
+      <a href="{% url 'edit_election' election.pk %}" class="btn btn-outline btn-sm">✏ Edit</a>
+      {% if election.status != 'closed' %}
+      <form method="post" action="{% url 'close_election' election.pk %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm"
+                data-confirm="Close '{{ election.title }}'? This will end voting permanently.">
+          🔒 Close Election
+        </button>
+      </form>
+      {% endif %}
+      {% if election.is_public_results %}
+      <a href="{% url 'results' election.pk %}" class="btn btn-ghost btn-sm">📊 Results</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Election Info Bar -->
+  <div class="card mb-3">
+    <div class="card-body" style="display:flex;flex-wrap:wrap;gap:2rem;align-items:center;">
+      <div>
+        {% if election.status == 'active' %}<span class="badge badge-active"><span class="badge-live"></span> Active</span>
+        {% elif election.status == 'closed' %}<span class="badge badge-closed">Closed</span>
+        {% else %}<span class="badge badge-draft">Draft</span>{% endif %}
+      </div>
+      <div>
+        <div style="font-size:.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;">Total Votes</div>
+        <div style="font-size:1.4rem;font-weight:700;color:var(--accent-2);">{{ election.total_votes }}</div>
+      </div>
+      <div>
+        <div style="font-size:.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;">Candidates</div>
+        <div style="font-size:1.4rem;font-weight:700;">{{ candidates.count }}</div>
+      </div>
+      <div>
+        <div style="font-size:.75rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;">Period</div>
+        <div style="font-size:.88rem;color:var(--text-muted);">{{ election.start_date|date:"M d, Y H:i" }} → {{ election.end_date|date:"M d, Y H:i" }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Candidates -->
+  <div class="flex-between mb-2">
+    <h3>Candidates ({{ candidates.count }})</h3>
+    <a href="{% url 'add_candidate' election.pk %}" class="btn btn-primary btn-sm">+ Add Candidate</a>
+  </div>
+
+  {% if candidates %}
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Candidate</th>
+            <th>Party</th>
+            <th>Votes</th>
+            <th>Share</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for candidate in candidates %}
+          <tr>
+            <td style="color:var(--text-dim);">{{ forloop.counter }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:.75rem;">
+                <div class="candidate-photo" style="width:38px;height:38px;font-size:.9rem;">
+                  {% if candidate.photo %}<img src="{{ candidate.photo.url }}" style="width:100%;height:100%;object-fit:cover;"/>{% else %}🧑{% endif %}
+                </div>
+                <div>
+                  <div style="font-weight:600;color:#fff;">{{ candidate.name }}</div>
+                  {% if candidate.bio %}<div style="font-size:.78rem;color:var(--text-muted);">{{ candidate.bio|truncatechars:50 }}</div>{% endif %}
+                </div>
+              </div>
+            </td>
+            <td style="color:var(--text-muted);">{{ candidate.party|default:"—" }}</td>
+            <td style="font-weight:600;color:var(--accent-2);">{{ candidate.vote_count }}</td>
+            <td>
+              <div style="display:flex;align-items:center;gap:.5rem;">
+                <div style="width:80px;background:var(--bg-3);border-radius:4px;height:6px;overflow:hidden;">
+                  <div style="height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));width:{{ candidate.vote_percentage }}%;"></div>
+                </div>
+                <span style="font-size:.82rem;color:var(--text-muted);">{{ candidate.vote_percentage }}%</span>
+              </div>
+            </td>
+            <td>
+              {% if election.status != 'closed' %}
+              <form method="post" action="{% url 'delete_candidate' candidate.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm"
+                        data-confirm="Remove {{ candidate.name }}? Their votes will also be deleted.">
+                  Remove
+                </button>
+              </form>
+              {% else %}
+              <span style="color:var(--text-dim);font-size:.82rem;">Locked</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="card">
+    <div class="empty-state">
+      <div class="icon">👤</div>
+      <h4>No candidates yet</h4>
+      <p class="text-muted mt-1">Add candidates before activating this election.</p>
+      <a href="{% url 'add_candidate' election.pk %}" class="btn btn-primary mt-2">+ Add First Candidate</a>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

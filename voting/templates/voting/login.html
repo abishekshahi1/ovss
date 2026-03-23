@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — OVS{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card fade-up">
+    <div class="auth-logo">
+      <div class="logo-mark">🗳</div>
+      <h2 class="auth-title">Welcome Back</h2>
+      <p class="auth-sub">Sign in to your voter account</p>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        {{ form.username }}
+        {{ form.username.errors }}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        {{ form.password }}
+        {{ form.password.errors }}
+      </div>
+
+      {% if form.non_field_errors %}
+      <div class="alert alert-error">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:.5rem;">
+        Sign In →
+      </button>
+    </form>
+
+    <div class="divider">new here?</div>
+    <a href="{% url 'register' %}" class="btn btn-outline btn-block">Create Account</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Results — {{ election.title }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:2rem;padding-bottom:3rem;">
+
+  <a href="{% url 'election_detail' election.pk %}" class="btn btn-ghost btn-sm mb-3">← Back to Election</a>
+
+  <!-- Header -->
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+    <div>
+      <div class="section-label mb-1">Election Results</div>
+      <h1 style="font-size:1.8rem;">{{ election.title }}</h1>
+      <p style="color:var(--text-muted);margin-top:.3rem;">{{ election.total_votes }} total votes cast</p>
+    </div>
+    <span class="badge {% if election.status == 'active' %}badge-active{% else %}badge-closed{% endif %}">
+      {% if election.status == 'active' %}<span class="badge-live"></span> Live{% else %}Final{% endif %}
+    </span>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:2rem;align-items:start;">
+
+    <!-- Chart + Bars -->
+    <div>
+      {% if winner %}
+      <div class="card mb-3" style="border-color:rgba(245,197,24,.3);background:rgba(245,197,24,.04);">
+        <div class="card-body" style="display:flex;align-items:center;gap:1.25rem;">
+          <div style="font-size:3rem;">👑</div>
+          <div>
+            <div style="font-size:.78rem;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.25rem;">Winner</div>
+            <div style="font-size:1.5rem;font-weight:700;color:#fff;">{{ winner.name }}</div>
+            {% if winner.party %}<div style="color:var(--text-muted);">{{ winner.party }}</div>{% endif %}
+            <div style="color:var(--gold);font-weight:700;margin-top:.25rem;">{{ winner.vote_percentage }}% · {{ winner.vote_count }} votes</div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card">
+        <div class="card-header">
+          <span style="font-weight:600;color:#fff;">Vote Distribution</span>
+          <span style="color:var(--text-muted);font-size:.85rem;">{{ election.total_votes }} total</span>
+        </div>
+        <div class="card-body">
+          {% for item in candidates_data %}
+          <div class="result-bar-wrap">
+            <div class="result-header">
+              <div style="display:flex;align-items:center;gap:.75rem;">
+                <div class="candidate-photo" style="width:36px;height:36px;font-size:1rem;">
+                  {% if item.candidate.photo %}<img src="{{ item.candidate.photo.url }}" style="width:100%;height:100%;object-fit:cover;"/>{% else %}🧑{% endif %}
+                </div>
+                <div>
+                  <div class="result-name">
+                    {{ item.candidate.name }}
+                    {% if forloop.first and election.status == 'closed' %}<span class="winner-crown">👑</span>{% endif %}
+                  </div>
+                  {% if item.candidate.party %}<div style="font-size:.78rem;color:var(--text-muted);">{{ item.candidate.party }}</div>{% endif %}
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div class="result-pct">{{ item.percentage }}%</div>
+                <div style="font-size:.8rem;color:var(--text-muted);">{{ item.votes }} vote{{ item.votes|pluralize }}</div>
+              </div>
+            </div>
+            <div class="result-bar">
+              <div class="result-bar-fill {% if forloop.first and election.status == 'closed' %}winner{% endif %}"
+                   data-pct="{{ item.percentage }}"
+                   style="width:0%;"></div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="empty-state"><p>No votes recorded.</p></div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar Summary -->
+    <div style="position:sticky;top:90px;">
+      <div class="card mb-2">
+        <div class="card-header"><span style="font-weight:600;color:#fff;">Summary</span></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:.9rem;">
+          <div>
+            <div style="font-size:.78rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem;">Total Votes</div>
+            <div style="font-size:2rem;font-weight:700;color:var(--accent-2);">{{ election.total_votes }}</div>
+          </div>
+          <div>
+            <div style="font-size:.78rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem;">Candidates</div>
+            <div style="font-size:1.1rem;font-weight:600;">{{ election.candidates.count }}</div>
+          </div>
+          <div>
+            <div style="font-size:.78rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem;">Status</div>
+            {% if election.status == 'active' %}
+            <span class="badge badge-active"><span class="badge-live"></span> Live</span>
+            {% else %}
+            <span class="badge badge-closed">Final</span>
+            {% endif %}
+          </div>
+          <div>
+            <div style="font-size:.78rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem;">Period</div>
+            <div style="font-size:.85rem;color:var(--text-muted);">
+              {{ election.start_date|date:"M d" }} – {{ election.end_date|date:"M d, Y" }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leaderboard mini -->
+      <div class="card">
+        <div class="card-header"><span style="font-weight:600;color:#fff;">Leaderboard</span></div>
+        <div class="card-body" style="padding:0;">
+          {% for item in candidates_data %}
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:.75rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.04);">
+            <div style="display:flex;align-items:center;gap:.6rem;">
+              <span style="font-size:.75rem;color:var(--text-dim);width:16px;text-align:center;font-weight:700;">{{ forloop.counter }}</span>
+              <span style="font-size:.88rem;font-weight:{% if forloop.first %}700{% else %}400{% endif %};">
+                {{ item.candidate.name }}
+                {% if forloop.first and election.status == 'closed' %} 👑{% endif %}
+              </span>
+            </div>
+            <span style="font-size:.85rem;font-weight:600;color:var(--accent-2);">{{ item.percentage }}%</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.addEventListener('load', () => {
+  document.querySelectorAll('.result-bar-fill[data-pct]').forEach(bar => {
+    setTimeout(() => { bar.style.width = bar.dataset.pct + '%'; }, 100);
+  });
+});
+</script>
+{% endblock %}

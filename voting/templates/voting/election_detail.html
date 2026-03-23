@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block title %}{{ election.title }} — OVS{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:2rem;padding-bottom:3rem;">
+
+  <!-- Back -->
+  <a href="{% url 'election_list' %}" class="btn btn-ghost btn-sm mb-3">← Back to Elections</a>
+
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:2rem;align-items:start;">
+
+    <!-- Main -->
+    <div>
+      <div class="card-meta mb-2">
+        {% if election.status == 'active' %}
+          <span class="badge badge-active"><span class="badge-live"></span> Active</span>
+        {% elif election.status == 'closed' %}
+          <span class="badge badge-closed">Closed</span>
+        {% else %}
+          <span class="badge badge-draft">Draft</span>
+        {% endif %}
+        <span class="tag">{{ election.candidates.count }} Candidates</span>
+        <span class="tag">{{ election.total_votes }} Votes Cast</span>
+      </div>
+
+      <h1 style="font-size:2rem;margin-bottom:.75rem;">{{ election.title }}</h1>
+      {% if election.description %}
+      <p style="color:var(--text-muted);font-size:1rem;line-height:1.65;margin-bottom:1.5rem;">{{ election.description }}</p>
+      {% endif %}
+
+      <!-- Candidates -->
+      <h3 style="margin-bottom:1rem;">Candidates</h3>
+      <div style="display:flex;flex-direction:column;gap:.85rem;">
+        {% for candidate in candidates %}
+        <div class="card">
+          <div class="card-body" style="display:flex;align-items:center;gap:1.25rem;">
+            <div class="candidate-photo">
+              {% if candidate.photo %}
+                <img src="{{ candidate.photo.url }}" alt="{{ candidate.name }}" style="width:100%;height:100%;object-fit:cover;"/>
+              {% else %}
+                🧑
+              {% endif %}
+            </div>
+            <div style="flex:1;">
+              <div style="font-weight:700;font-size:1rem;color:#fff;">{{ candidate.name }}</div>
+              {% if candidate.party %}<div style="color:var(--accent-2);font-size:.85rem;">{{ candidate.party }}</div>{% endif %}
+              {% if candidate.bio %}<p style="color:var(--text-muted);font-size:.85rem;margin-top:.3rem;">{{ candidate.bio|truncatechars:120 }}</p>{% endif %}
+            </div>
+            {% if election.status == 'closed' and election.is_public_results %}
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:1.4rem;font-weight:700;color:var(--accent-2);">{{ candidate.vote_percentage }}%</div>
+              <div style="font-size:.8rem;color:var(--text-muted);">{{ candidate.vote_count }} votes</div>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% empty %}
+        <div class="empty-state"><div class="icon">👤</div><p>No candidates yet.</p></div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div style="position:sticky;top:90px;">
+      <div class="card mb-2">
+        <div class="card-header"><span style="font-weight:600;color:#fff;">Election Info</span></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:.75rem;">
+          <div>
+            <div style="font-size:.78rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem;">Start Date</div>
+            <div style="font-size:.9rem;">{{ election.start_date|date:"M d, Y H:i" }}</div>
+          </div>
+          <div>
+            <div style="font-size:.78rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem;">End Date</div>
+            <div style="font-size:.9rem;">{{ election.end_date|date:"M d, Y H:i" }}</div>
+          </div>
+          <div>
+            <div style="font-size:.78rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem;">Total Votes</div>
+            <div style="font-size:1.5rem;font-weight:700;color:var(--accent-2);">{{ election.total_votes }}</div>
+          </div>
+          {% if election.status == 'closed' %}
+          {% with winner=election.get_winner %}
+          {% if winner %}
+          <div style="background:rgba(245,197,24,.06);border:1px solid rgba(245,197,24,.2);border-radius:8px;padding:.75rem;">
+            <div style="font-size:.78rem;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.3rem;">Winner</div>
+            <div style="font-weight:700;">👑 {{ winner.name }}</div>
+            {% if winner.party %}<div style="font-size:.82rem;color:var(--text-muted);">{{ winner.party }}</div>{% endif %}
+          </div>
+          {% endif %}
+          {% endwith %}
+          {% endif %}
+        </div>
+        <div class="card-footer">
+          {% if election.is_active %}
+            {% if user.is_authenticated %}
+              {% if user_voted %}
+                <div class="alert alert-success" style="margin:0;">✓ You have already voted</div>
+              {% else %}
+                <a href="{% url 'cast_vote' election.pk %}" class="btn btn-primary btn-block">Cast Your Vote →</a>
+              {% endif %}
+            {% else %}
+              <a href="{% url 'login' %}?next={% url 'cast_vote' election.pk %}" class="btn btn-primary btn-block">Sign In to Vote</a>
+            {% endif %}
+          {% elif election.status == 'closed' and election.is_public_results %}
+            <a href="{% url 'results' election.pk %}" class="btn btn-ghost btn-block">📊 View Full Results</a>
+          {% else %}
+            <div style="color:var(--text-muted);font-size:.88rem;text-align:center;">Voting is not currently open.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
